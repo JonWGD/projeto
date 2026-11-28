@@ -120,6 +120,23 @@
                     placeholder="Ex.: 088644455735" required>
             </div>
 
+            <div class="col-12">
+                <label for="isrc" class="form-label">Vincular ISRC</label>
+                <div class="input-group">
+                    <input type="text" id="isrc" class="form-control" autocomplete="on"
+                        aria-describedby="ajuda-isrc" placeholder="Digite um ISRC registrado">
+                    <button type="button" id="botao-vincular" class="btn btn-outline-primary">Vincular</button>
+                </div>
+                <div id="ajuda-isrc" class="form-text">Vincule pelo menos um ISRC para salvar.</div>
+                <div id="mensagem-isrc" class="small mt-1" role="status"></div>
+            </div>
+
+            <details id="detalhes-isrc" class="col-12">
+                <summary>Ver ISRCs vinculados</summary>
+                <p id="lista-vazia" class="text-muted mt-2 mb-0">Nenhum ISRC vinculado.</p>
+                <ul id="lista-isrc" class="list-group mt-2"></ul>
+            </details>
+
             <!-- Botões -->
             <div class="col-12 d-flex justify-content-end gap-3 border-top pt-3 mt-4">
                 <button id="botao-cancelar" type="button" class="btn btn-outline-secondary">
