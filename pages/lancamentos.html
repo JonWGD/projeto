@@ -124,7 +124,7 @@
                 <label for="isrc" class="form-label">Vincular ISRC</label>
                 <div class="input-group">
                     <input type="text" id="isrc" class="form-control" autocomplete="on"
-                        aria-describedby="ajuda-isrc" placeholder="Digite um ISRC registrado">
+                        placeholder="Digite um ISRC registrado">
                     <button type="button" id="botao-vincular" class="btn btn-outline-primary">Vincular</button>
                 </div>
                 <div id="ajuda-isrc" class="form-text">Vincule pelo menos um ISRC para salvar.</div>
@@ -135,6 +135,12 @@
                 <summary>Ver ISRCs vinculados</summary>
                 <p id="lista-vazia" class="text-muted mt-2 mb-0">Nenhum ISRC vinculado.</p>
                 <ul id="lista-isrc" class="list-group mt-2"></ul>
+                <template id="template-isrc">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span data-campo="isrc"></span>
+                        <button type="button" class="btn btn-outline-danger btn-sm">Remover</button>
+                    </li>
+                </template>
             </details>
 
             <!-- Botões -->

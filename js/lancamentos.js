@@ -1,11 +1,14 @@
 const CHAVE = "arrayLancamentos";
 const tabela = document.getElementById("tabela");
+const campoISRC = document.getElementById("isrc");
+const mensagemISRC = document.getElementById("mensagem-isrc");
+let isrcsVinculados = [];
 
 let arrayLancamentos = recuperarRegistros(CHAVE);
 
 if (arrayLancamentos === null) {
     arrayLancamentos = [
-        { artista: "Banda Marmelada", titulo: "MixMistura", versao: "Deluxe", quantidadeFaixas: "1", upc: "008980561213" }
+        { artista: "Banda Marmelada", titulo: "MixMistura", versao: "Deluxe", quantidadeFaixas: "1", upc: "008980561213", isrcs:[BRRS12000001] }
     ];
     persistir(CHAVE, arrayLancamentos);
 }
@@ -17,21 +20,32 @@ function adicionar(dados) {
 }
 
 function atualizar(upc) {
+    if (!validarVinculos()) return;
+
     const lancamento = arrayLancamentos.find(lancamento => lancamento.upc === upc);
 
     Object.assign(lancamento, {
         artista: document.getElementById("artista").value,
         titulo: document.getElementById("titulo").value,
-        versao: document.getElementById("versao").value
+        versao: document.getElementById("versao").value,
+        isrcs: isrcsVinculados
     });
 
     salvar();
     document.getElementById("popover-registro").hidePopover();
 }
 
+function carregarVinculos(isrcs = []) {
+    isrcsVinculados = isrcs.slice();
+    campoISRC.value = "";
+    document.getElementById("detalhes-isrc").open = false;
+    listarVinculos();
+}
+
 function editar(upc) {
     const lancamento = arrayLancamentos.find(lancamento => lancamento.upc === upc);
 
+    carregarVinculos(lancamento.isrcs);
     document.getElementById("artista").value = lancamento.artista;
     document.getElementById("titulo").value = lancamento.titulo;
     document.getElementById("versao").value = lancamento.versao;
@@ -55,6 +69,11 @@ function excluir(upc) {
     salvar();
 }
 
+function isrcExiste(isrc) {
+    const registros = recuperarRegistros("arrayRegistros") ?? [];
+    return registros.some(registro => registro.isrc === isrc);
+}
+
 function listar(lancamentos = arrayLancamentos) {
     const fragmento = document.createDocumentFragment();
     const template = document.getElementById("template");
@@ -66,7 +85,7 @@ function listar(lancamentos = arrayLancamentos) {
         linha.querySelector(_ + 'artista]').textContent = lancamento.artista;
         linha.querySelector(_ + 'titulo]').textContent = lancamento.titulo;
         linha.querySelector(_ + 'versao]').textContent = lancamento.versao;
-        linha.querySelector(_ + 'quantidadeFaixas]').textContent = lancamento.quantidadeFaixas ?? "—";
+        linha.querySelector(_ + 'quantidadeFaixas]').textContent = lancamento.isrcs?.length ?? lancamento.quantidadeFaixas ?? "—";
         linha.querySelector(_ + 'upc]').textContent = lancamento.upc;
 
         linha.querySelector(".btn-outline-primary").addEventListener("click", function () {
@@ -81,6 +100,30 @@ function listar(lancamentos = arrayLancamentos) {
     });
 
     tabela.replaceChildren(fragmento);
+}
+
+function listarVinculos() {
+    const lista = document.getElementById("lista-isrc");
+    const fragmento = document.createDocumentFragment();
+    const template = document.getElementById("template-isrc");
+
+    mensagemISRC.textContent = "";
+    document.getElementById("lista-vazia").hidden = isrcsVinculados.length > 0;
+
+    isrcsVinculados.forEach((isrc, indice) => {
+        const item = template.content.querySelector("li").cloneNode(true);
+
+        item.querySelector('[data-campo="isrc"]').textContent = isrc;
+
+        item.querySelector("button").addEventListener("click", () => {
+            isrcsVinculados.splice(indice, 1);
+            listarVinculos();
+        });
+
+        fragmento.appendChild(item);
+    });
+
+    lista.replaceChildren(fragmento);
 }
 
 function persistir(chave, array) {
@@ -105,11 +148,14 @@ function recuperarRegistros(chave) {
 }
 
 function registrar() {
+    if (!validarVinculos()) return;
+
     const dados = {
         artista: document.getElementById("artista").value,
         titulo: document.getElementById("titulo").value,
         versao: document.getElementById("versao").value,
-        upc: document.getElementById("upc").value.trim()
+        upc: document.getElementById("upc").value.trim(),
+        isrcs: isrcsVinculados
     };
 
     if (upcExiste(dados.upc)) {
@@ -132,6 +178,47 @@ function upcExiste(upc) {
     return arrayLancamentos.some(lancamento => lancamento.upc === upc);
 }
 
+function validarVinculos() {
+    if (isrcsVinculados.length === 0) {
+        mensagemISRC.textContent = "Vincule pelo menos um ISRC.";
+        campoISRC.focus();
+        return false;
+    }
+
+    const excluido = isrcsVinculados.find(isrc => !isrcExiste(isrc));
+    if (excluido) {
+        mensagemISRC.textContent = "Remova o ISRC que não está mais registrado: " + excluido;
+        document.getElementById("detalhes-isrc").open = true;
+        return false;
+    }
+
+    return true;
+}
+
+function vincularISRC() {
+    const isrc = campoISRC.value.trim().toUpperCase();
+    if (!isrcExiste(isrc)) {
+        mensagemISRC.textContent = "Digite um ISRC já registrado.";
+    } else if (isrcsVinculados.includes(isrc)) {
+        mensagemISRC.textContent = "Este ISRC já está vinculado.";
+    } else {
+        isrcsVinculados.push(isrc);
+        campoISRC.value = "";
+        listarVinculos();
+        mensagemISRC.textContent = "ISRC vinculado.";
+    }
+    campoISRC.focus();
+}
+
+// Comportamento do botão "Vincular" do formulário
+document.getElementById("botao-vincular").addEventListener("click", vincularISRC);
+campoISRC.addEventListener("keydown", evento => {
+    if (evento.key === "Enter") {
+        evento.preventDefault();
+        vincularISRC();
+    }
+});
+
 // Comportamento do botão "Salvar registro" do formulário
 document.getElementById("form-registro").onsubmit = evento => {
     evento.preventDefault();
@@ -140,7 +227,8 @@ document.getElementById("form-registro").onsubmit = evento => {
 
 // Comportamento do botão "Registrar" da página
 document.getElementById("botao-registrar").addEventListener("click", () => {
-        document.getElementById("form-registro").reset();
+    carregarVinculos();
+    document.getElementById("form-registro").reset();
     document.getElementById("form-registro").onsubmit = evento => {
         evento.preventDefault();
         registrar();
