@@ -8,7 +8,7 @@ let arrayLancamentos = recuperarRegistros(CHAVE);
 
 if (arrayLancamentos === null) {
     arrayLancamentos = [
-        { artista: "Banda Marmelada", titulo: "MixMistura", versao: "Deluxe", quantidadeFaixas: "1", upc: "008980561213", isrcs:[BRRS12000001] }
+        { artista: "Banda Marmelada", titulo: "MixMistura", versao: "Deluxe", quantidadeFaixas: "1", upc: "008980561213", isrcs:["BRRS12000001"] }
     ];
     persistir(CHAVE, arrayLancamentos);
 }
