@@ -16,12 +16,27 @@ const cores = [
     ["#d7e9ab", "#a1be66"], ["#e7c2ae", "#bc7f63"], ["#bfcde3", "#839cc0"]
 ];
 const busca = document.getElementById("busca");
+const filtros = document.getElementById("filtros");
+const abrir = document.getElementById("abrir");
+
 function recuperarRegistros(chave) {
     return JSON.parse(localStorage.getItem(chave)) ?? [];
 }
 
 function copiarTemplate(id) {
     return document.getElementById(id).content.firstElementChild.cloneNode(true);
+}
+
+function montarFiltros(grupo, titulo, campos) {
+    const secao = copiarTemplate("template-grupo");
+    secao.querySelector("legend").textContent = titulo;
+    for (const campo in campos) {
+        const rotulo = copiarTemplate("template-filtro");
+        rotulo.querySelector("span").textContent = campos[campo];
+        rotulo.querySelector("input").name = grupo + "-" + campo;
+        secao.querySelector(".campos").appendChild(rotulo);
+    }
+    document.getElementById("grupos").appendChild(secao);
 }
 
 function normalizar(valor) {
@@ -32,6 +47,14 @@ function valorCampo(dados, campo) {
     if (campo === "quantidadeFaixas") return dados.isrcs?.length ?? dados.quantidadeFaixas;
     if (campo === "isrcs") return (dados.isrcs ?? []).join(", ");
     return dados[campo];
+}
+
+function atendeFiltros(grupo, dados, campos) {
+    for (const campo in campos) {
+        const termo = filtros.elements[grupo + "-" + campo].value;
+        if (!normalizar(valorCampo(dados, campo)).includes(normalizar(termo))) return false;
+    }
+    return true;
 }
 
 function adicionarSecao(titulo, dados, campos) {
@@ -80,6 +103,12 @@ function listar() {
         const gravadora = gravadoras.find(item => item.prefixo === faixa.gravadora) ?? { prefixo: faixa.gravadora };
         const vinculados = lancamentos.filter(item => item.isrcs?.includes(faixa.isrc));
         if (![faixa.titulo, faixa.artista, faixa.isrc].some(valor => normalizar(valor).includes(termo))) return;
+        if (!atendeFiltros("faixa", faixa, camposFaixa)) return;
+        if (!atendeFiltros("gravadora", gravadora, camposGravadora)) return;
+        
+        const candidatos = vinculados.length ? vinculados : [{}];
+        if (!candidatos.some(item => atendeFiltros("lancamento", item, camposLancamento))) return;
+
         const card = copiarTemplate("template-card");
         card.querySelectorAll("[data-campo]").forEach(elemento => {
             const campo = elemento.dataset.campo;
@@ -98,6 +127,19 @@ function listar() {
     document.getElementById("vazio").hidden = quantidade > 0;
 }
 
+montarFiltros("faixa", "Gravação", camposFaixa);
+montarFiltros("gravadora", "Gravadora", camposGravadora);
+montarFiltros("lancamento", "Lançamento", camposLancamento);
+abrir.addEventListener("click", () => {
+    filtros.hidden = !filtros.hidden;
+    abrir.setAttribute("aria-expanded", String(!filtros.hidden));
+});
 busca.addEventListener("input", listar);
+filtros.addEventListener("input", listar);
+filtros.addEventListener("reset", evento => {
+    evento.preventDefault();
+    filtros.querySelectorAll("input").forEach(campo => campo.value = "");
+    listar();
+});
 window.addEventListener("storage", listar);
 listar();
