@@ -1,3 +1,7 @@
+const camposFaixa = {
+    titulo: "Nome da faixa", artista: "Artista", versao: "Versão",
+    duracao: "Duração", isrc: "ISRC", ano: "Ano"
+};
 const cores = [
     ["#d7e9ab", "#a1be66"], ["#e7c2ae", "#bc7f63"], ["#bfcde3", "#839cc0"]
 ];
@@ -12,6 +16,27 @@ function copiarTemplate(id) {
 
 function normalizar(valor) {
     return String(valor ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function adicionarSecao(titulo, dados, campos) {
+    const secao = copiarTemplate("template-secao");
+    secao.querySelector("h3").textContent = titulo;
+    for (const campo in campos) {
+        const linha = copiarTemplate("template-dado");
+        linha.querySelector("dt").textContent = campos[campo];
+        linha.querySelector("dd").textContent = dados[campo] || "—";
+        secao.querySelector("dl").appendChild(linha);
+    }
+    document.getElementById("ficha").appendChild(secao);
+}
+
+function mostrarDetalhes(faixa) {
+    document.getElementById("nome-faixa").textContent = faixa.titulo;
+    const ficha = document.getElementById("ficha");
+    ficha.replaceChildren();
+    adicionarSecao("Gravação", faixa, camposFaixa);
+    document.getElementById("detalhes").showPopover();
+    document.querySelector(".fechar").focus();
 }
 
 function listar() {
@@ -30,6 +55,7 @@ function listar() {
         const cor = cores[indice % cores.length];
         card.style.setProperty("--fundo", cor[0]);
         card.style.setProperty("--selo", cor[1]);
+        card.addEventListener("click", () => mostrarDetalhes(faixa));
         fragmento.appendChild(card);
         quantidade++;
     });
