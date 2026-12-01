@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consulta de ISRC · Fonoteca</title>
+  <link rel="stylesheet" href="css/consulta.css">
+  <script src="js/consulta.js" defer></script>
+</head>
+
+<body>
+  <header>
+    <div class="marca"><span class="disco" aria-hidden="true"></span> Fonoteca</div><span class="assinatura">Arquivo
+      ISRC</span>
+  </header>
+  <main>
+    <h1>Consulta de ISRC<span>.</span></h1>
+    <p class="intro">Encontre gravações e explore os lançamentos de cada faixa.</p>
+    <div class="pesquisa"><label class="busca"><span aria-hidden="true">⚲</span><input id="busca" type="search"
+          aria-label="Pesquisar no catálogo" placeholder="Buscar faixa, artista ou ISRC"></label><button id="abrir"
+        aria-expanded="false" aria-controls="filtros">Filtros</button></div>
+    <form id="filtros" hidden>
+      <div id="grupos"></div><button type="reset">Limpar filtros</button>
+    </form>
+    <section>
+      <div class="linha">
+        <h2>Gravações</h2><span id="contador" aria-live="polite"></span>
+      </div>
+      <div id="cards"></div>
+      <p id="vazio" hidden>Nenhuma gravação encontrada.</p>
+    </section>
+  </main>
+  <template id="template-card"><button type="button" class="card">
+      <span class="capa" aria-hidden="true"><span class="vinil"></span><span class="sulcos"></span></span>
+      <span class="conteudo"><strong data-campo="titulo"></strong><span data-campo="artista"></span><span
+          class="metas"><span data-campo="versao"></span><span data-campo="duracao"></span></span><span
+          class="codigo"><span data-campo="isrc"></span><span aria-hidden="true">↗</span></span></span>
+    </button></template>
+  <div id="detalhes" popover role="dialog" aria-labelledby="nome-faixa"><button class="fechar" popovertarget="detalhes"
+      popovertargetaction="hide" aria-label="Fechar detalhes">×</button>
+    <h2 id="nome-faixa"></h2>
+    <div id="ficha"></div>
+  </div>
+  <template id="template-grupo">
+    <fieldset>
+      <legend></legend>
+      <div class="campos"></div>
+    </fieldset>
+  </template>
+  <template id="template-filtro"><label><span></span><input type="search"></label></template>
+  <template id="template-secao">
+    <section>
+      <h3></h3>
+      <dl></dl>
+    </section>
+  </template>
+  <template id="template-dado">
+    <div>
+      <dt></dt>
+      <dd></dd>
+    </div>
+  </template>
+</body>
+
+</html>
